@@ -1,0 +1,27 @@
+
+FROM ubuntu:latest
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+# Install NGINX
+RUN apt-get update && \
+    apt-get install -y nginx && \
+    apt-get clean && \
+    rm -rf /var/lib/apt/lists/*
+
+# Copy HTML file
+COPY index.html /var/www/html/index.html
+
+# Copy NGINX configuration
+COPY mysite.conf /etc/nginx/sites-available/mysite.conf
+
+# Enable custom configuration
+RUN rm -f /etc/nginx/sites-enabled/default && \
+    ln -s /etc/nginx/sites-available/mysite.conf \
+    /etc/nginx/sites-enabled/mysite.conf
+
+# Expose port 80
+EXPOSE 80
+
+# Start NGINX
+ENTRYPOINT ["nginx", "-g", "daemon off;"]
